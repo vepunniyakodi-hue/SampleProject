@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using BusinessEntities;
@@ -24,16 +25,17 @@ namespace WebApi.Controllers
             _updateUserService = updateUserService;
         }
 
-        [Route("{userId:guid}/create")]
+        [Route("")]
         [HttpPost]
-        public HttpResponseMessage CreateUser(Guid userId, [FromBody] UserModel model)
+        public HttpResponseMessage CreateUser([FromBody] UserModel model)
         {
+            var userId = Guid.NewGuid();
             var user = _createUserService.Create(userId, model.Name, model.Email, model.Type, model.AnnualSalary, model.Tags);
-            return Found(new UserData(user));
+            return Found(new UserData(user)); // UserData should include the GUID
         }
 
-        [Route("{userId:guid}/update")]
-        [HttpPost]
+        [Route("{userId:guid}")]
+        [HttpPut]
         public HttpResponseMessage UpdateUser(Guid userId, [FromBody] UserModel model)
         {
             var user = _getUserService.GetUser(userId);
@@ -42,10 +44,15 @@ namespace WebApi.Controllers
                 return DoesNotExist();
             }
             _updateUserService.Update(user, model.Name, model.Email, model.Type, model.AnnualSalary, model.Tags);
+            if (user == null)
+            {
+                // Fix: Return a proper HttpResponseMessage instead of NotFoundResult
+                return Request.CreateResponse(HttpStatusCode.NotFound);
+            }
             return Found(new UserData(user));
         }
 
-        [Route("{userId:guid}/delete")]
+        [Route("{userId:guid}")]
         [HttpDelete]
         public HttpResponseMessage DeleteUser(Guid userId)
         {
@@ -58,22 +65,28 @@ namespace WebApi.Controllers
             return Found();
         }
 
+        // Replace the line causing the error in the GetUser method:
         [Route("{userId:guid}")]
         [HttpGet]
         public HttpResponseMessage GetUser(Guid userId)
         {
             var user = _getUserService.GetUser(userId);
+            if (user == null)
+            {
+                // Fix: Return a proper HttpResponseMessage instead of NotFoundResult
+                return Request.CreateResponse(HttpStatusCode.NotFound);
+            }
             return Found(new UserData(user));
         }
 
         [Route("list")]
         [HttpGet]
-        public HttpResponseMessage GetUsers(int skip, int take, UserTypes? type = null, string name = null, string email = null)
+        public HttpResponseMessage GetAllUsers()
         {
-            var users = _getUserService.GetUsers(type, name, email)
-                                       .Skip(skip).Take(take)
-                                       .Select(q => new UserData(q))
-                                       .ToList();
+            var users = _getUserService.GetUsers()
+                .Select(u => new UserData(u))
+                .ToList();
+
             return Found(users);
         }
 
@@ -89,7 +102,12 @@ namespace WebApi.Controllers
         [HttpGet]
         public HttpResponseMessage GetUsersByTag(string tag)
         {
-            throw new NotImplementedException();
+            var users = _getUserService.GetUsers()
+                .Where(u => u.Tags != null && u.Tags.Contains(tag))
+                .Select(u => new UserData(u))
+                .ToList();
+
+            return Found(users);
         }
     }
 }

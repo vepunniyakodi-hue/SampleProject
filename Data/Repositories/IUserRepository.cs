@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using BusinessEntities;
 
 namespace Data.Repositories
@@ -7,5 +8,7 @@ namespace Data.Repositories
     {
         IEnumerable<User> Get(UserTypes? userType = null, string name = null, string email = null);
         void DeleteAll();
+        void Save(User entity);
+        User Get(Guid id);
     }
 }

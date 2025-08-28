@@ -13,5 +13,19 @@ namespace Core.Factories
             ReflectionHelper.SetProperty(instance, typeof(T).GetProperty("Id"), id);
             return instance;
         }
+
+        public T Delete(Guid id)
+        {
+            var instance = Create();
+            ReflectionHelper.SetProperty(instance, typeof(T).GetProperty("Id"), id);
+            return instance;
+        }
+
+        public T Get(Guid id)
+        {
+            var instance = Create();
+            ReflectionHelper.SetProperty(instance, typeof(T).GetProperty("Id"), id);
+            return instance;
+        }
     }
 }
