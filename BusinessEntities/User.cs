@@ -48,6 +48,8 @@ namespace BusinessEntities
             get => _tags;
             private set => _tags.Initialize(value);
         }
+        public string Username { get; set; }
+        public string UserType { get; set; }
 
         public void SetName(string name)
         {

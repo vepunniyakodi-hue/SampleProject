@@ -6,5 +6,9 @@ namespace Core.Factories
     public interface IIdObjectFactory<out T> : IFactory<T> where T : IdObject
     {
         T Create(Guid id);
+        T Get(Guid id);
+
+        T Delete(Guid id);
+
     }
 }

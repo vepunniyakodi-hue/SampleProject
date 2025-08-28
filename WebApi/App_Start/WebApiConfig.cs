@@ -29,7 +29,7 @@ namespace WebApi
 
             container.RegisterWebApiControllers(config);
 
-            container.Verify();
+            container.Register<InMemoryUserRepository>(lifestyle);
 
             config.DependencyResolver = new SimpleInjectorWebApiDependencyResolver(container);
             GlobalConfiguration.Configuration.DependencyResolver = config.DependencyResolver;
